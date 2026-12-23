@@ -1,4 +1,4 @@
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -22,6 +22,12 @@ function getClient() {
   });
 }
 
+function guessContentType(fileName: string): string {
+  const ext = path.extname(fileName).toLowerCase();
+  const map: Record<string, string> = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.gif': 'image/gif', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.pdf': 'application/pdf' };
+  return map[ext] || 'application/octet-stream';
+}
+
 export async function uploadFileToNeonStorage(localFilePath: string, keyPrefix = 'uploads'): Promise<string | null> {
   if (!isNeonStorageEnabled()) return null;
   const fileName = path.basename(localFilePath);
@@ -32,8 +38,15 @@ export async function uploadFileToNeonStorage(localFilePath: string, keyPrefix =
     Bucket: bucket,
     Key: key,
     Body: body,
+    ContentType: guessContentType(fileName),
   }));
-  // S3-compatible object URL
-  const base = endpoint?.replace(/\/$/, '') || '';
-  return `${base}/${bucket}/${key}`;
+  // Return app-served media path (bucket is private; backend proxies it)
+  return `/media/${key}`;
+}
+
+export async function getNeonStorageObject(key: string): Promise<{ body: any; contentType?: string } | null> {
+  if (!isNeonStorageEnabled()) return null;
+  const client = getClient();
+  const res = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
+  return { body: res.Body, contentType: res.ContentType };
 }
