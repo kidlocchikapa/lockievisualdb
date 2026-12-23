@@ -50,14 +50,17 @@ export class ProjectController {
     const payload: any = { ...body };
     if (files?.coverImage?.[0]) {
       const f = files.coverImage[0];
-      const s3 = await uploadFileToNeonStorage(f.path, 'projects').catch(() => null);
-      payload.coverImage = s3 || `/uploads/projects/${f.filename}`;
+      const localUrl = `/uploads/projects/${f.filename}`;
+      // best-effort cloud upload (do not block local URL fallback)
+      uploadFileToNeonStorage(f.path, 'projects').catch(() => null);
+      payload.coverImage = localUrl;
     }
     if (files?.gallery?.length) {
       const urls: string[] = [];
       for (const f of files.gallery) {
-        const s3 = await uploadFileToNeonStorage(f.path, 'projects').catch(() => null);
-        urls.push(s3 || `/uploads/projects/${f.filename}`);
+        const localUrl = `/uploads/projects/${f.filename}`;
+        uploadFileToNeonStorage(f.path, 'projects').catch(() => null);
+        urls.push(localUrl);
       }
       const existing = Array.isArray(payload.gallery) ? payload.gallery : [];
       payload.gallery = [...existing, ...urls];
@@ -84,8 +87,9 @@ export class ProjectController {
     const payload: any = { ...body };
     if (files?.coverImage?.[0]) {
       const f = files.coverImage[0];
-      const s3 = await uploadFileToNeonStorage(f.path, 'projects').catch(() => null);
-      payload.coverImage = s3 || `/uploads/projects/${f.filename}`;
+      const localUrl = `/uploads/projects/${f.filename}`;
+      uploadFileToNeonStorage(f.path, 'projects').catch(() => null);
+      payload.coverImage = localUrl;
     }
     if (typeof payload.gallery === 'string') {
       try { payload.gallery = JSON.parse(payload.gallery); } catch { /* keep as-is */ }
@@ -93,8 +97,9 @@ export class ProjectController {
     if (files?.gallery?.length) {
       const urls: string[] = [];
       for (const f of files.gallery) {
-        const s3 = await uploadFileToNeonStorage(f.path, 'projects').catch(() => null);
-        urls.push(s3 || `/uploads/projects/${f.filename}`);
+        const localUrl = `/uploads/projects/${f.filename}`;
+        uploadFileToNeonStorage(f.path, 'projects').catch(() => null);
+        urls.push(localUrl);
       }
       const existing = Array.isArray(payload.gallery) ? payload.gallery : [];
       payload.gallery = [...existing, ...urls];

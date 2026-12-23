@@ -71,8 +71,9 @@ export class BlogController {
         @Body() blogData: CreateBlogDto
     ) {
         if (file) {
-            const s3Url = await uploadFileToNeonStorage(file.path, 'blogs').catch(() => null);
-            blogData.imageUrl = s3Url || `/uploads/blogs/${file.filename}`;
+            const localUrl = `/uploads/blogs/${file.filename}`;
+            uploadFileToNeonStorage(file.path, 'blogs').catch(() => null);
+            blogData.imageUrl = localUrl;
         }
         return await this.blogService.create(blogData);
     }
@@ -88,8 +89,9 @@ export class BlogController {
         @Body() blogData: UpdateBlogDto
     ) {
         if (file) {
-            const s3Url = await uploadFileToNeonStorage(file.path, 'blogs').catch(() => null);
-            blogData.imageUrl = s3Url || `/uploads/blogs/${file.filename}`;
+            const localUrl = `/uploads/blogs/${file.filename}`;
+            uploadFileToNeonStorage(file.path, 'blogs').catch(() => null);
+            blogData.imageUrl = localUrl;
         }
         return await this.blogService.update(id, blogData);
     }
