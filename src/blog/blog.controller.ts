@@ -22,6 +22,7 @@ import { RolesGuard } from '../auth/roles.guards';
 import { Roles, UserRole } from '../decolators';
 import { CreateBlogDto } from '../dto/create-blog.dto';
 import { UpdateBlogDto } from '../dto/update-blog.dto';
+import { uploadFileToNeonStorage } from '../utils/neonStorage';
 
 @Controller('blogs')
 export class BlogController {
@@ -70,7 +71,8 @@ export class BlogController {
         @Body() blogData: CreateBlogDto
     ) {
         if (file) {
-            blogData.imageUrl = `/uploads/blogs/${file.filename}`;
+            const s3Url = await uploadFileToNeonStorage(file.path, 'blogs').catch(() => null);
+            blogData.imageUrl = s3Url || `/uploads/blogs/${file.filename}`;
         }
         return await this.blogService.create(blogData);
     }
@@ -86,7 +88,8 @@ export class BlogController {
         @Body() blogData: UpdateBlogDto
     ) {
         if (file) {
-            blogData.imageUrl = `/uploads/blogs/${file.filename}`;
+            const s3Url = await uploadFileToNeonStorage(file.path, 'blogs').catch(() => null);
+            blogData.imageUrl = s3Url || `/uploads/blogs/${file.filename}`;
         }
         return await this.blogService.update(id, blogData);
     }

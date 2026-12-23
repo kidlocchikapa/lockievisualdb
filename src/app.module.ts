@@ -26,6 +26,7 @@ import { EmailModule } from './email.module';
 import { ContactModule } from './contact/contact.module';
 import { ServiceModule } from './service/service.module';
 import { PaymentModule } from './payment/payment.module';
+import { ProjectModule } from './project/project.module';
 
 // AI Assistant
 import { LokiModule } from './loki/loki.module';
@@ -102,6 +103,7 @@ import { LokiModule } from './loki/loki.module';
     ContactModule,
     ServiceModule,
     PaymentModule,
+    ProjectModule,
     LokiModule,
 
     // Single entity for contact module
