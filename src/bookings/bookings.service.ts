@@ -62,6 +62,11 @@ export class BookingService {
     } catch (emailError) {
       console.error('Failed to send booking notification email:', emailError);
     }
+    try {
+      await this.emailService.sendBookingReceivedAutoReply(savedBooking);
+    } catch (emailError) {
+      console.error('Failed to send booking auto-reply email:', emailError);
+    }
 
     return savedBooking;
   }

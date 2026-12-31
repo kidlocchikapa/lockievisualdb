@@ -17,7 +17,17 @@ export class ContactService {
   async create(createContactDto: CreateContactDto): Promise<Contact> {
     const contact = this.contactRepository.create(createContactDto);
     await this.contactRepository.save(contact);
-    await this.emailService.sendContactNotification(contact);
+    try {
+      await this.emailService.sendContactNotification(contact);
+    } catch (error) {
+      // Do not block saving the message if email delivery fails.
+      console.error('Failed to send contact admin notification:', error);
+    }
+    try {
+      await this.emailService.sendContactAutoReply(contact);
+    } catch (error) {
+      console.error('Failed to send contact auto-reply:', error);
+    }
     return contact;
   }
 

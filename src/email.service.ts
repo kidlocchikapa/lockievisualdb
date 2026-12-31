@@ -91,8 +91,9 @@ export class EmailService {
   }
 
   async sendContactNotification(contact: Contact): Promise<void> {
+    const adminEmail = this.configService.get('ADMIN_EMAIL') || this.configService.get('EMAIL_USER') || 'kidloc24chikapa@gmail.com';
     await this.sendEmail({
-      to: 'kidloc24chikapa@gmail.com', // Your admin email
+      to: adminEmail,
       subject: 'New Contact Form Message - Lockie Visuals',
       html: `
         <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; line-height: 1.6;">
@@ -114,13 +115,40 @@ export class EmailService {
     });
   }
 
+  async sendContactAutoReply(contact: Contact): Promise<void> {
+    if (!contact.email) return;
+    await this.sendEmail({
+      to: contact.email,
+      subject: 'We received your message - Lockie Visuals',
+      html: `
+        <div style="font-family: 'Segoe UI', Arial, sans-serif; color: #1a202c; line-height: 1.6; max-width: 600px; margin: 0 auto; border: 1px solid #edf2f7;">
+          ${this.getEmailHeader()}
+          <div style="padding: 40px; background-color: #ffffff;">
+            <h2 style="color: #2d3748; margin-top: 0; font-size: 24px; font-weight: 800; text-align: center;">Thanks for reaching out</h2>
+            <p style="font-size: 16px; color: #4a5568;">Hi ${contact.name || 'there'},</p>
+            <p style="font-size: 16px; color: #4a5568;">We’ve received your message and our team will get back to you within 24 hours.</p>
+            <div style="background-color: #f8fafc; padding: 20px; border-radius: 12px; margin: 24px 0; border: 1px solid #edf2f7;">
+              <p style="margin: 0 0 8px 0; font-size: 12px; color: #718096; text-transform: uppercase;">Your message</p>
+              <p style="margin: 0; color: #2d3748;"><strong>${contact.subject || 'Inquiry'}</strong></p>
+              <p style="margin: 10px 0 0 0; color: #4a5568; white-space: pre-wrap;">${contact.message}</p>
+            </div>
+            <p style="font-size: 15px; color: #4a5568;">If it’s urgent, you can also reach us at <a href="mailto:infoatlockievisuals@gmail.com" style="color: #f57c00;">infoatlockievisuals@gmail.com</a> or 0990155300 / 0888777332.</p>
+            <p style="font-size: 16px; color: #4a5568; margin-top: 24px;">— Lockie Visuals</p>
+          </div>
+          ${this.getEmailFooter()}
+        </div>
+      `,
+    });
+  }
+
   async sendBookingNotification(booking: Booking): Promise<void> {
     const appUrl = this.configService.get('APP_URL');
     const confirmUrl = `${appUrl}/admin/bookings/${booking.id}/confirm`;
     const rejectUrl = `${appUrl}/admin/bookings/${booking.id}/cancel`;
+    const adminEmail = this.configService.get('ADMIN_EMAIL') || this.configService.get('EMAIL_USER') || 'kidloc24chikapa@gmail.com';
 
     await this.sendEmail({
-      to: 'kidloc24chikapa@gmail.com',
+      to: adminEmail,
       subject: 'New Booking Request - Action Required',
       html: `
         <div style="font-family: 'Segoe UI', Arial, sans-serif; padding: 0; color: #1a202c; line-height: 1.6; max-width: 600px; margin: 0 auto; background-color: #f7fafc;">
@@ -147,6 +175,37 @@ export class EmailService {
                 </div>
               </div>
             </div>
+          </div>
+          ${this.getEmailFooter()}
+        </div>
+      `,
+    });
+  }
+
+  async sendBookingReceivedAutoReply(booking: Booking): Promise<void> {
+    if (!booking.userEmail) return;
+    const appUrl = this.configService.get('APP_URL') || this.configService.get('FRONTEND_URL') || 'https://lockievisuals.me';
+    const dashboardUrl = `${appUrl}/dashboard`;
+    await this.sendEmail({
+      to: booking.userEmail,
+      subject: 'We received your project request - Lockie Visuals',
+      html: `
+        <div style="font-family: 'Segoe UI', Arial, sans-serif; color: #1a202c; line-height: 1.6; max-width: 600px; margin: 0 auto; border: 1px solid #edf2f7;">
+          ${this.getEmailHeader()}
+          <div style="padding: 40px; background-color: #ffffff;">
+            <h2 style="color: #2d3748; margin-top: 0; font-size: 24px; font-weight: 800; text-align: center;">Request received</h2>
+            <p style="font-size: 16px; color: #4a5568;">Hi there,</p>
+            <p style="font-size: 16px; color: #4a5568;">Thanks for choosing Lockie Visuals. We’ve received your project/quote request and our team will review it shortly.</p>
+            <div style="background-color: #f8fafc; padding: 20px; border-radius: 12px; margin: 24px 0; border: 1px solid #edf2f7;">
+              <p style="margin: 0 0 10px 0; font-size: 12px; color: #718096; text-transform: uppercase;">Request details</p>
+              <p style="margin: 0; color: #2d3748;"><strong>Service:</strong> ${booking.serviceName}</p>
+              <p style="margin: 8px 0 0 0; color: #2d3748;"><strong>Reference:</strong> #LV-${booking.id}</p>
+              <p style="margin: 8px 0 0 0; color: #2d3748;"><strong>Status:</strong> Pending review</p>
+            </div>
+            <p style="font-size: 15px; color: #4a5568;">We’ll confirm the next steps by email. You can also track your request from your dashboard.</p>
+            ${this.getActionButton('View Dashboard', dashboardUrl)}
+            <p style="font-size: 15px; color: #4a5568;">Need to add details? Reply to this email or contact us at <a href="mailto:infoatlockievisuals@gmail.com" style="color: #f57c00;">infoatlockievisuals@gmail.com</a>.</p>
+            <p style="font-size: 16px; color: #4a5568; margin-top: 24px;">— Lockie Visuals</p>
           </div>
           ${this.getEmailFooter()}
         </div>
