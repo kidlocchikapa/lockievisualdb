@@ -8,9 +8,10 @@ export class MediaController {
   async get(@Req() req: Request, @Res() res: Response) {
     const raw = (req.path || '').replace(/^\/media\//, '');
     const key = decodeURIComponent(raw);
-    if (!key || !isNeonStorageEnabled()) throw new NotFoundException('Media not found');
+    if (!key) throw new NotFoundException('Media key missing');
+    if (!isNeonStorageEnabled()) throw new NotFoundException('Media storage not configured');
     const obj = await getNeonStorageObject(key).catch(() => null);
-    if (!obj?.body) throw new NotFoundException('Media not found');
+    if (!obj?.body) throw new NotFoundException('Media object not found');
     const ext = (key.split('.').pop() || '').toLowerCase();
     const types: Record<string,string> = { jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', gif:'image/gif', webp:'image/webp', svg:'image/svg+xml', mp4:'video/mp4' };
     res.setHeader('Content-Type', obj.contentType || types[ext] || 'application/octet-stream');

@@ -61,32 +61,12 @@ export class AuthService {
 
   async login(loginDto: LoginDto) {
     try {
-      // Master admin credentials check
-      if (loginDto.email === 'info@lockievisuals.com' && loginDto.password === 'kulokulo0.2') {
-        const payload = {
-          sub: 0, // Using 0 for master admin ID
-          email: 'info@lockievisuals.com',
-          isEmailVerified: true,
-          role: 'admin'
-        };
-        const access_token = await this.jwtService.sign(payload);
-        return {
-          access_token: `Bearer ${access_token}`,
-          user: {
-            id: 0,
-            email: 'info@lockievisuals.com',
-            isEmailVerified: true,
-            role: 'admin'
-          }
-        };
-      }
-
       const user = await this.userRepository.findOne({
         where: { email: loginDto.email }
       });
 
       if (!user) {
-        throw new UnauthorizedException('Invalid credentials');
+        throw new UnauthorizedException('Invalid email or password');
       }
 
       if (!user.isEmailVerified) {
@@ -95,7 +75,7 @@ export class AuthService {
 
       const isPasswordValid = await comparePassword(loginDto.password, user.password);
       if (!isPasswordValid) {
-        throw new UnauthorizedException('Invalid credentials');
+        throw new UnauthorizedException('Invalid email or password');
       }
 
       const payload = {

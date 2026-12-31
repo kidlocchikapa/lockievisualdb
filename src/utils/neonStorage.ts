@@ -2,18 +2,26 @@ import { S3Client, PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3
 import * as fs from 'fs';
 import * as path from 'path';
 
-const bucket = process.env.AWS_S3_BUCKET || 'uploads';
-const region = process.env.AWS_REGION || 'us-east-2';
-const endpoint = process.env.AWS_ENDPOINT_URL_S3;
+function getBucket() {
+  return process.env.AWS_S3_BUCKET || 'uploads';
+}
+
+function getRegion() {
+  return process.env.AWS_REGION || 'us-east-2';
+}
+
+function getEndpoint() {
+  return process.env.AWS_ENDPOINT_URL_S3;
+}
 
 export function isNeonStorageEnabled(): boolean {
-  return Boolean(process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY && endpoint);
+  return Boolean(process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY && getEndpoint());
 }
 
 function getClient() {
   return new S3Client({
-    region,
-    endpoint,
+    region: getRegion(),
+    endpoint: getEndpoint(),
     forcePathStyle: true,
     credentials: {
       accessKeyId: process.env.AWS_ACCESS_KEY_ID as string,
@@ -35,7 +43,7 @@ export async function uploadFileToNeonStorage(localFilePath: string, keyPrefix =
   const body = fs.readFileSync(localFilePath);
   const client = getClient();
   await client.send(new PutObjectCommand({
-    Bucket: bucket,
+    Bucket: getBucket(),
     Key: key,
     Body: body,
     ContentType: guessContentType(fileName),
@@ -47,6 +55,6 @@ export async function uploadFileToNeonStorage(localFilePath: string, keyPrefix =
 export async function getNeonStorageObject(key: string): Promise<{ body: any; contentType?: string } | null> {
   if (!isNeonStorageEnabled()) return null;
   const client = getClient();
-  const res = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
+  const res = await client.send(new GetObjectCommand({ Bucket: getBucket(), Key: key }));
   return { body: res.Body, contentType: res.ContentType };
 }

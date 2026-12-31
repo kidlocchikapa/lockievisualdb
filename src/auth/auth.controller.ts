@@ -6,7 +6,6 @@ import {
   Get,
   Query,
   Req,
-  UnauthorizedException,
   Logger,
   HttpCode,
   HttpStatus,
@@ -14,6 +13,7 @@ import {
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt.auth-guard';
+import { LoginRateLimitGuard } from './login-rate-limit.guard';
 import { CreateUserDto } from '../dto/create-user.dto';
 import { LoginDto } from '../dto/login.dto';
 import { ChangePasswordDto } from '../dto/change-password.dto';
@@ -36,12 +36,14 @@ export class AuthController {
   }
 
   @Post('login')
+  @UseGuards(LoginRateLimitGuard)
   @HttpCode(HttpStatus.OK)
   async login(@Body() loginDto: LoginDto) {
     try {
       return await this.authService.login(loginDto);
     } catch (error) {
-      this.logger.error(`Login failed: ${error.message}`, error.stack);
+      // Do not log credentials or passwords.
+      this.logger.warn(`Login failed for ${loginDto?.email ?? 'unknown email'}: ${error?.message ?? 'unknown error'}`);
       throw error;
     }
   }

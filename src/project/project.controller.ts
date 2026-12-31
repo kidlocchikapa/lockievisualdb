@@ -89,6 +89,9 @@ export class ProjectController {
       const localUrl = `/uploads/projects/${f.filename}`;
       const stored = await uploadFileToNeonStorage(f.path, 'projects').catch(() => null);
       payload.coverImage = stored || localUrl;
+    } else if (payload.coverImage === '') {
+      // Explicit clear requested by admin UI.
+      payload.coverImage = null;
     }
     if (typeof payload.gallery === 'string') {
       try { payload.gallery = JSON.parse(payload.gallery); } catch { /* keep as-is */ }
