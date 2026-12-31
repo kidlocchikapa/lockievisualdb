@@ -20,6 +20,9 @@ export class Blog {
     @Column()
     title: string;
 
+    @Column({ nullable: true, unique: true })
+    slug: string;
+
     @Column({ type: 'text' })
     content: string;
 

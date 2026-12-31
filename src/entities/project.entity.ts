@@ -8,6 +8,9 @@ export class Project {
   @Column()
   title: string;
 
+  @Column({ nullable: true, unique: true })
+  slug: string;
+
   @Column({ nullable: true })
   category: string;
 
