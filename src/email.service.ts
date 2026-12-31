@@ -71,10 +71,17 @@ export class EmailService {
       this.logger.warn('Mailer service unavailable; skipping email send.');
       return;
     }
+    const host = this.configService.get<string>('SMTP_HOST');
+    const user = this.configService.get<string>('EMAIL_USER');
+    const pass = this.configService.get<string>('EMAIL_PASSWORD');
+    if (!host || !user || !pass) {
+      this.logger.warn(`SMTP not configured (missing SMTP_HOST/EMAIL_USER/EMAIL_PASSWORD); skipping email "${options.subject}" to ${options.to}.`);
+      return;
+    }
     try {
       await this.mailerService.sendMail({
         ...options,
-        from: `"Lockie Visuals" <${this.configService.get('EMAIL_USER')}>`,
+        from: `"Lockie Visuals" <${user}>`,
         attachments: [
           {
             filename: 'logo.png',

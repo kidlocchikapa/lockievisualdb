@@ -40,6 +40,35 @@ import { LokiModule } from './loki/loki.module';
       envFilePath: ['.env', '.env.development', '.env.production'],
     }),
 
+    MailerModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
+        const host = config.get<string>('SMTP_HOST');
+        const port = Number(config.get<string>('SMTP_PORT') || 587);
+        const secure = String(config.get<string>('SMTP_SECURE') || 'false') === 'true';
+        const user = config.get<string>('EMAIL_USER');
+        const pass = config.get<string>('EMAIL_PASSWORD');
+        if (!host || !user || !pass) {
+          return {
+            transport: { jsonTransport: true },
+            defaults: { from: `"Lockie Visuals" <${user || 'no-reply@lockievisuals.me'}>` },
+          };
+        }
+        return {
+          transport: {
+            host,
+            port,
+            secure,
+            auth: { user, pass },
+          },
+          defaults: {
+            from: `"Lockie Visuals" <${user}>`,
+          },
+        };
+      },
+    }),
+
     ServeStaticModule.forRoot({
       rootPath: path.join(process.cwd(), 'uploads'),
       serveRoot: '/uploads',
