@@ -46,7 +46,10 @@ import { LokiModule } from './loki/loki.module';
       useFactory: (config: ConfigService) => {
         const host = config.get<string>('SMTP_HOST');
         const port = Number(config.get<string>('SMTP_PORT') || 587);
-        const secure = String(config.get<string>('SMTP_SECURE') || 'false') === 'true';
+        const secureEnv = config.get<string>('SMTP_SECURE');
+        const secure = secureEnv === undefined || secureEnv === ''
+          ? port === 465
+          : String(secureEnv).toLowerCase() === 'true';
         const user = config.get<string>('EMAIL_USER');
         const pass = config.get<string>('EMAIL_PASSWORD');
         if (!host || !user || !pass) {
@@ -61,6 +64,13 @@ import { LokiModule } from './loki/loki.module';
             port,
             secure,
             auth: { user, pass },
+            connectionTimeout: 20000,
+            greetingTimeout: 20000,
+            socketTimeout: 30000,
+            tls: {
+              servername: host,
+              minVersion: 'TLSv1.2',
+            },
           },
           defaults: {
             from: `"Lockie Visuals" <${user}>`,
